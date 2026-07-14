@@ -25,7 +25,10 @@
         "tauri:build:coreml": "tauri build -- --features coreml",
         "tauri:build:openblas": "tauri build -- --features openblas",
         "tauri:build:hipblas": "tauri build -- --features hipblas",
-        "lint": "next lint"
+        "lint": "next lint",
+        "test": "bun run test:bun && bun run test:node",
+        "test:bun": "bun test tests/lib --path-ignore-patterns='**/*.mjs'",
+        "test:node": "node tests/lib/onboarding-summary-model.test.mjs"
     },
     "dependencies": {
         "@blocknote/core": "0.36.0",

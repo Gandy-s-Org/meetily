@@ -1,0 +1,45 @@
+name: "Frontend Unit Tests"
+
+# Runs the frontend unit-test suite on pull requests that touch the Tauri
+# desktop app under frontend/. The suite is split across two runtimes:
+#   - `bun run test:bun`  -> the bun:test files (tests/lib/*.test.{ts,js})
+#   - `bun run test:node` -> onboarding-summary-model.test.mjs, which uses
+#     Node + the `typescript` package via node:vm (not bun:test)
+# `bun run test` runs both, so both Bun and Node are set up below.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/frontend-tests.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend-unit-tests:
+    name: Frontend Unit Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Run unit tests
+        run: bun run test
